@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Star Bucks</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+    <nav>
+        <img src="./assets/logo.png">
+        <ul>
+            <li>Home</li>
+            <li>Products</li>
+            <li>Stores</li>
+            <li>About Us</li>
+        </ul>
+    </nav>
+
+    <main>
+        <div id="heroSection">
+            <div id="firstSection">
+                <div id="content">
+                    <h2>This Is Not Just Coffee</h2>
+                    <h1>This Is <span>StarBucks</span></h1>
+                    <div id="line"></div>
+                    <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Iste expedita architecto nihil corrupti, voluptates laboriosam molestiae alias ut quibusdam ipsum.</p>
+                    <div id="btns">
+                        <button>Order Now</button>
+                        <button>Show Menu</button>
+                    </div>
+                </div>
+            </div>
+            <div id="secondSection">
+                <img src="./assets/img1.png" id="CoffeeImg">
+                <img src="./assets/blob.svg" id="BlobImg">
+            </div>
+        </div>
+    </main>
+
+    <script>
+        (() => {
+            const heading = document.querySelector('#content h1');
+            const brandSpan = heading?.querySelector('span');
+            if (!heading || !brandSpan) return;
+
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const prefixText = 'This Is ';
+            const brandText = brandSpan.textContent.trim();
+
+            const caret = document.createElement('span');
+            caret.className = 'typing-caret';
+            caret.setAttribute('aria-hidden', 'true');
+
+            if (reducedMotion) {
+                heading.appendChild(caret);
+                return;
+            }
+
+            // Preserve layout height while typing
+            heading.style.minHeight = `${heading.offsetHeight}px`;
+            heading.setAttribute('aria-label', `${prefixText}${brandText}`);
+            heading.textContent = '';
+
+            const prefixContainer = document.createElement('span');
+            prefixContainer.className = 'typed-prefix';
+            const brandContainer = document.createElement('span');
+
+            heading.append(prefixContainer, brandContainer, caret);
+
+            const appendChar = (parent, char) => {
+                const charEl = document.createElement('span');
+                charEl.className = 'typed-char';
+                charEl.textContent = char;
+                parent.appendChild(charEl);
+            };
+
+            const queue = [
+                ...prefixText.split('').map((ch) => ({ parent: prefixContainer, ch, delay: 75 })),
+                { pause: 160 },
+                ...brandText.split('').map((ch) => ({ parent: brandContainer, ch, delay: 95 })),
+            ];
+
+            let idx = 0;
+            caret.classList.add('is-typing');
+
+            const step = () => {
+                if (idx >= queue.length) {
+                    caret.classList.remove('is-typing');
+                    return;
+                }
+
+                const item = queue[idx++];
+                if (item.pause) {
+                    caret.classList.remove('is-typing');
+                    setTimeout(() => {
+                        caret.classList.add('is-typing');
+                        step();
+                    }, item.pause);
+                    return;
+                }
+
+                appendChar(item.parent, item.ch);
+                setTimeout(step, item.delay);
+            };
+
+            setTimeout(step, 260);
+        })();
+    </script>
+</body>
+</html>
